@@ -2,6 +2,10 @@
 @source "../src";
 @import "tw-animate-css";
 
+@theme {
+  --font-sans: "Inter", sans-serif;
+}
+
 @custom-variant dark (&:is(.dark *));
 
 /*
