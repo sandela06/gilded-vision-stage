@@ -108,16 +108,63 @@ function AnimatedHeading({
 }
 
 function Index() {
+  const sectionRef = useRef<HTMLDivElement>(null);
+  const videoRef = useRef<HTMLVideoElement>(null);
+  const textRef = useRef<HTMLDivElement>(null);
+  const vignetteRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (!sectionRef.current) return;
+    const ctx = gsap.context(() => {
+      const tl = gsap.timeline({
+        scrollTrigger: {
+          trigger: sectionRef.current,
+          start: "top top",
+          end: "+=200%",
+          scrub: 1,
+          pin: true,
+          anticipatePin: 1,
+        },
+      });
+
+      // 0% -> 25%: slow zoom into skyline
+      tl.to(videoRef.current, { scale: 1.35, ease: "none" }, 0);
+      // 25% -> 50%: deeper zoom + text fade out
+      tl.to(videoRef.current, { scale: 1.8, ease: "none" }, 0.25);
+      tl.to(textRef.current, { opacity: 0, y: -40, ease: "none" }, 0.25);
+      // 50% -> 75%: skyscraper becomes focus (vignette + further zoom)
+      tl.to(videoRef.current, { scale: 2.3, ease: "none" }, 0.5);
+      tl.to(vignetteRef.current, { opacity: 1, ease: "none" }, 0.5);
+      // 75% -> 100%: transition out into next section
+      tl.to(sectionRef.current, { opacity: 0, ease: "none" }, 0.85);
+    }, sectionRef);
+
+    return () => ctx.revert();
+  }, []);
+
   return (
     <div className="bg-black text-white">
-      <div className="relative h-screen w-full overflow-hidden bg-black text-white">
+      <div
+        ref={sectionRef}
+        className="relative h-screen w-full overflow-hidden bg-black text-white"
+      >
         <video
-          className="absolute inset-0 h-full w-full object-cover"
+          ref={videoRef}
+          className="absolute inset-0 h-full w-full object-cover will-change-transform"
+          style={{ transformOrigin: "50% 45%" }}
           src={VIDEO_URL}
           autoPlay
           loop
           muted
           playsInline
+        />
+        <div
+          ref={vignetteRef}
+          className="pointer-events-none absolute inset-0 opacity-0"
+          style={{
+            background:
+              "radial-gradient(ellipse at 50% 45%, transparent 18%, rgba(0,0,0,0.55) 55%, rgba(0,0,0,0.95) 100%)",
+          }}
         />
 
         <div className="relative z-10 flex h-full flex-col px-6 md:px-12 lg:px-16 pt-6">
@@ -141,7 +188,7 @@ function Index() {
           </nav>
 
           {/* Hero content */}
-          <div className="flex-1 flex flex-col justify-end pb-12 lg:pb-16">
+          <div ref={textRef} className="flex-1 flex flex-col justify-end pb-12 lg:pb-16">
             <div className="lg:grid lg:grid-cols-2 lg:items-end">
               <div>
                 <AnimatedHeading
