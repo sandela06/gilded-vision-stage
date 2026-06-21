@@ -1,5 +1,16 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useState, type ReactNode } from "react";
+import {
+  FeaturedProperties,
+  AboutSection,
+  InvestmentSection,
+  AmenitiesSection,
+  GallerySection,
+  TestimonialsSection,
+  FAQSection,
+  ContactSection,
+} from "@/components/sections";
+import { Footer } from "@/components/Footer";
 
 export const Route = createFileRoute("/")({
   head: () => ({
